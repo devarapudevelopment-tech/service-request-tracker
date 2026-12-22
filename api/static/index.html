@@ -45,7 +45,7 @@ dialog{width:min(440px,92vw);padding:24px;color:inherit}dialog::backdrop{backgro
 </article>
 <p class="source">Source · <a href="https://data.cityofnewyork.us/d/erm2-nwe9" target="_blank" rel="noreferrer">NYC Open Data</a> &nbsp; · &nbsp; Local snapshot &nbsp; · &nbsp; All dates shown in New York time</p>
 </main>
-<dialog id="detail"><div class="line" style="margin:0"><h2 id="ticket"></h2><button id="close">Close</button></div><dl id="facts"></dl></dialog>
+<dialog id="detail" aria-labelledby="ticket"><div class="line" style="margin:0"><h2 id="ticket">Request details</h2><button id="close">Close</button></div><dl id="facts"></dl></dialog>
 <script>
 const el=id=>document.getElementById(id), text=(id,s)=>{el(id).textContent=s}, make=(tag,s,cls='')=>{const x=document.createElement(tag);x.textContent=s;x.className=cls;return x};
 const when=s=>s?s.slice(0,16).replace('T','  '):'—', borough=x=>x.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
