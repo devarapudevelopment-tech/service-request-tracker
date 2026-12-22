@@ -24,10 +24,19 @@ log = logging.getLogger("tracker")
 log.setLevel(logging.INFO)
 log.addHandler(logging.StreamHandler())
 log.propagate = False
-if log_dir := os.getenv("LOG_DIR"):
-    log.addHandler(
-        RotatingFileHandler(Path(log_dir) / "requests.jsonl", maxBytes=10_000_000, backupCount=3)
-    )
+
+
+def enable_file_logging(logger: logging.Logger, directory: str | None):
+    """Mirror events to a rotating JSON Lines file when a log directory is configured."""
+    if directory:
+        logger.addHandler(
+            RotatingFileHandler(
+                Path(directory) / "requests.jsonl", maxBytes=10_000_000, backupCount=3
+            )
+        )
+
+
+enable_file_logging(log, os.getenv("LOG_DIR"))
 
 
 def connect():
