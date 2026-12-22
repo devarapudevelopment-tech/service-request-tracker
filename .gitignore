@@ -1,0 +1,16 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.coverage*
+coverage.xml
+test-results.xml
+.pytest_cache/
+.ruff_cache/
+.scannerwork/
+logs/
+*.log
+*.pem
+*.key
+.DS_Store

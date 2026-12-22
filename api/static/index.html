@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Request Tracker</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#182938;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--accent:#136653;--tint:#d5f3e8}body.prod{--accent:#98500c;--tint:#ffebc8}
+header{background:#152d3a;color:white}
+.wrap{width:min(1160px,94%);margin:auto}
+nav,.line,.toolbar,footer,.tools{display:flex;align-items:center;gap:16px}nav{min-height:66px;gap:11px}nav strong{font-size:16px;letter-spacing:-.3px}.spacer{flex:1}
+a{color:#176755;text-underline-offset:3px}nav a{color:#e9f2f5;text-decoration:none;font-size:13px}a:hover{text-decoration:underline}
+#badge{font:bold 11px ui-monospace,monospace;letter-spacing:1.2px;border-radius:4px;padding:5px 8px;background:var(--tint);color:var(--accent)}
+h1{font-size:32px;font-weight:650;letter-spacing:-1px;margin:0 0 8px}p{margin:0;color:#576977;line-height:1.6}
+.line{justify-content:space-between;margin:36px 0 24px;flex-wrap:wrap}#release{font:13px ui-monospace,monospace;color:#516576}#release:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:var(--accent)}
+article,dialog{background:white;border:1px solid #d8e0e6;box-shadow:0 3px 10px #23364306;border-radius:10px;overflow:hidden}
+.toolbar{padding:17px;gap:10px;flex-wrap:wrap}.toolbar input{flex:1;min-width:160px}
+button,input,select{background:#fff;font:inherit;color:#193247;padding:9px 13px;border:1px solid #cad4dc;border-radius:6px;height:39px}button,select{cursor:pointer}button:hover{background:#edf3f6}button:disabled{opacity:.45;cursor:default}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:600;padding-inline:23px}button.primary:hover{filter:brightness(1.1)}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:13px 17px;border-block:1px solid #e6ebee}
+th{font-size:12px;color:#4c6070;background:#f5f8fa;font-weight:600}td{font-size:13px}td:nth-child(2){font-size:14px;font-weight:500;white-space:normal;min-width:200px}tbody tr:hover{background:#f6fbfc;cursor:pointer}
+.id{font:600 13px ui-monospace,monospace;color:#12669b;background:none;border:none;height:auto;padding:3px 0}.chip{border-radius:5px;font-weight:550;padding:4px 8px;font-size:12px;color:#475d71;background:#eef2f6}.closed{background:#def3e9;color:#235e46}.progress{background:#e5effe;color:#224e93}.open{color:#924900;background:#fff0d9}
+footer{padding:14px 17px;color:#536474;font-size:13px;gap:8px}footer button{height:32px;padding:0 12px}.source{font-size:12px;margin:16px 0 36px}
+dialog{width:min(440px,92vw);padding:24px;color:inherit}dialog::backdrop{background:#10263077}h2{margin:0;font-size:20px}dl{display:grid;grid-template-columns:110px 1fr;gap:18px 10px;margin:28px 0 10px}dt{color:#576977}dd{margin:0}#problem{font-size:13px;padding:12px 18px;color:#98251e}
+@media(max-width:650px){.wrap{width:95%}.tools{display:none}.toolbar input{flex-basis:100%}.toolbar>*{flex:1;min-width:0}nav{gap:7px}nav strong{font-size:14px}h1{font-size:26px}.line{margin:24px 5px 18px;gap:9px}td,th{padding:12px}.toolbar{padding:12px;display:grid;grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}footer{padding:12px;font-size:12px}footer button{padding:0 8px}}
+</style></head>
+<body>
+<header><nav class="wrap">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#83DDC1"/><path d="M6 8H22M6 14H18M6 20H13" stroke="#153A40" stroke-width="3"/></svg>
+<strong>Service Request Tracker</strong><span id="badge">LOCAL</span><span class="spacer"></span>
+<div class="tools"><a href="/docs" target="_blank">API docs</a><a href="http://127.0.0.1:8000/en-US/app/search/search?q=search%20index%3Dmain%20sourcetype%3D%22srlab%3Aapi%22" target="_blank">Splunk ↗</a><a href="http://127.0.0.1:8082/ui/" target="_blank">JFrog ↗</a></div>
+</nav></header>
+<main class="wrap"><div class="line"><div><h1>NYC 311 requests</h1><p id="meta">Loading snapshot…</p></div><div id="release"></div></div>
+<article>
+<form id="filters" class="toolbar">
+<input id="lookup" type="search" aria-label="Request ID" maxlength="24" placeholder="Search by request ID" inputmode="numeric">
+<select id="agency" aria-label="Agency"><option value="">All agencies</option></select>
+<select id="status" aria-label="Status"><option value="">All statuses</option></select>
+<button class="primary">Search</button><button id="resetFilters" type="button">Reset</button>
+</form>
+<div id="problem" role="alert" hidden></div>
+<div class="scroll"><table><thead><tr><th>Request ID</th><th>Issue</th><th>Agency</th><th>Borough</th><th>Opened · ET</th><th>Status</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<footer><span id="count" aria-live="polite"></span><span class="spacer"></span><button id="prev">Previous</button><button id="next">Next</button></footer>
+</article>
+<p class="source">Source · <a href="https://data.cityofnewyork.us/d/erm2-nwe9" target="_blank" rel="noreferrer">NYC Open Data</a> &nbsp; · &nbsp; Local snapshot &nbsp; · &nbsp; All dates shown in New York time</p>
+</main>
+<dialog id="detail"><div class="line" style="margin:0"><h2 id="ticket"></h2><button id="close">Close</button></div><dl id="facts"></dl></dialog>
+<script>
+const el=id=>document.getElementById(id), text=(id,s)=>{el(id).textContent=s}, make=(tag,s,cls='')=>{const x=document.createElement(tag);x.textContent=s;x.className=cls;return x};
+const when=s=>s?s.slice(0,16).replace('T','  '):'—', borough=x=>x.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const api=async(path)=>{const r=await fetch('/api/'+path);if(!r.ok)throw Error('Request failed ('+r.status+'). Please retry.');return r.json()};
+const fail=e=>{text('problem',e.message);el('problem').hidden=false};
+async function show(id){
+ const x=await api('requests/'+id); text('ticket','Request '+x.id);el('facts').replaceChildren();
+ for(const [k,v] of Object.entries({'Issue':x.issue,'Agency':x.agency,'Borough':borough(x.borough),'Status':x.status,'Opened (ET)':when(x.created_at),'Closed (ET)':when(x.closed_at)}))el('facts').append(make('dt',k),make('dd',v));
+ el('detail').showModal()
+}
+let page=1,seq=0,params={};
+async function list(p){
+ const token=++seq;el('problem').hidden=true;
+ const r=await api('requests?'+new URLSearchParams({...params,page:p,limit:12}));if(token!==seq)return;
+ page=p;el('rows').replaceChildren();
+ for(const x of r.items){
+  const tr=document.createElement('tr'),id=document.createElement('td'),s=document.createElement('td');
+  id.append(make('button',x.id,'id'));tr.onclick=()=>show(x.id).catch(fail);
+  s.append(make('span',x.status,'chip '+({'Closed':'closed','In Progress':'progress','Open':'open'}[x.status]||'')));
+  tr.append(id,make('td',x.issue),make('td',x.agency),make('td',borough(x.borough)),make('td',when(x.created_at)),s);el('rows').append(tr)
+ }
+ const start=(p-1)*r.limit;
+ text('count',r.total?(start+1)+'–'+(start+r.items.length)+' of '+r.total.toLocaleString('en-US'):'No matching requests');
+ el('prev').disabled=p===1;el('next').disabled=start+r.items.length>=r.total
+}
+el('filters').onsubmit=e=>{e.preventDefault();params={id:el('lookup').value.trim(),status:el('status').value,agency:el('agency').value};list(1).catch(fail)};
+el('resetFilters').onclick=()=>{el('filters').reset();params={};list(1).catch(fail)};
+el('prev').onclick=()=>list(page-1).catch(fail);el('next').onclick=()=>list(page+1).catch(fail);el('close').onclick=()=>el('detail').close();
+api('summary').then(r=>{
+ document.body.className=r.environment;document.title=r.environment.toUpperCase()+' · Service Request Tracker';
+ text('badge',r.environment==='prod'?'PROD · LOCAL':'DEV');text('release','v'+r.version);text('meta',r.total.toLocaleString('en-US')+' records · Latest request '+when(r.as_of)+' ET');
+ for(const k of ['agency','status']) for(const v of r[k])el(k).add(new Option(v,v));
+ return list(1)
+}).catch(fail)
+</script></body></html>

@@ -1,0 +1,4 @@
+-r api/requirements.txt
+httpx2>=2,<3
+pytest>=8,<10
+pytest-cov>=6,<9
